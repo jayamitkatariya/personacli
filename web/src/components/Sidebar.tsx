@@ -1,14 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import {
-  Code2,
   PenLine,
-  User,
   Plus,
   Search,
   Settings as SettingsIcon,
   FolderOpen,
   Folder,
   ChevronRight,
+  ChevronDown,
   Circle,
   Sunrise,
   FilePlus,
@@ -21,7 +20,6 @@ import {
   SquareCheck,
   MessageCircle,
   Timer,
-  BookOpen,
   Trash2,
 } from "lucide-react";
 import { useStore, type View } from "../state/store";
@@ -30,9 +28,9 @@ import FileTree from "./FileTree";
 import JournalModule from "./JournalModule";
 import { api } from "../lib/api";
 
-const MIN_SIDEBAR_WIDTH = 180;
+const MIN_SIDEBAR_WIDTH = 240;
 const MAX_SIDEBAR_WIDTH = 420;
-const DEFAULT_SIDEBAR_WIDTH = 240;
+const DEFAULT_SIDEBAR_WIDTH = 280;
 const WIDTH_KEY = "persona.sidebar-width";
 
 function storedSidebarWidth(): number {
@@ -41,12 +39,6 @@ function storedSidebarWidth(): number {
   if (!Number.isFinite(parsed)) return DEFAULT_SIDEBAR_WIDTH;
   return Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, parsed));
 }
-
-const TAB_DEFS: { id: "code" | "edit" | "profile"; icon: typeof Code2; label: string; view: View }[] = [
-  { id: "code", icon: Code2, label: "Chat", view: "chat" },
-  { id: "edit", icon: PenLine, label: "Write", view: "write" },
-  { id: "profile", icon: User, label: "Tasks", view: "tasks" },
-];
 
 function relativeTime(iso: string): string {
   const then = new Date(iso).getTime();
@@ -63,11 +55,15 @@ function relativeTime(iso: string): string {
 
 export default function Sidebar() {
   const open = useStore((s) => s.sidebarOpen);
-  const tab = useStore((s) => s.sidebarTab);
-  const setTab = useStore((s) => s.setSidebarTab);
-  const view = useStore((s) => s.view);
   const openSettings = useStore((s) => s.openSettings);
-  const toggleSidebar = useStore((s) => s.toggleSidebar);
+  const openPalette = useStore((s) => s.openPalette);
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
+  const tree = useStore((s) => s.tree);
+  const refreshTree = useStore((s) => s.refreshTree);
+  const settings = useStore((s) => s.settings);
+  const [browserTab, setBrowserTab] = useState<"folders" | "tags">("folders");
+  const [filter, setFilter] = useState("");
 
   const [width, setWidth] = useState<number>(storedSidebarWidth);
   const [dragging, setDragging] = useState(false);
@@ -104,8 +100,8 @@ export default function Sidebar() {
 
   return (
     <aside
-      style={{ width }}
-      className={`shrink-0 border-r border-stone-200/80 dark:border-stone-800 bg-white dark:bg-stone-800 flex flex-col relative ${
+      style={{ width: Math.max(260, width) }}
+      className={`shrink-0 border-r border-stone-200/60 dark:border-stone-800 bg-white/80 dark:bg-stone-900 backdrop-blur flex flex-col relative ${
         dragging ? "select-none" : ""
       }`}
     >
@@ -119,36 +115,56 @@ export default function Sidebar() {
         onPointerUp={onResizePointerUp}
         onDoubleClick={resetWidth}
         className={`absolute top-0 right-0 bottom-0 w-1.5 -mr-1.5 cursor-col-resize z-10 group ${
-          dragging ? "bg-blue-400/60" : "hover:bg-blue-400/40"
+          dragging ? "bg-indigo-400/60" : "hover:bg-indigo-400/40"
         }`}
       >
-        <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-8 rounded-full bg-stone-300 dark:bg-stone-600 group-hover:bg-blue-400" />
+        <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-8 rounded-full bg-stone-300 dark:bg-stone-600 group-hover:bg-indigo-400" />
       </div>
-      <div className="pt-4 pb-2 flex justify-center">
-        <span className="gradient-text text-[15px] font-semibold tracking-tight select-none">
-          Persona
-        </span>
-      </div>
+      <SidebarCollectionHeader
+        workspace={settings?.workspace ?? ""}
+        onNew={() => {
+          const name = prompt("New folder name:", "New folder");
+          if (!name) return;
+          void api
+            .createEntry(name, "folder")
+            .then(() => refreshTree())
+            .catch((e) => alert((e as Error).message));
+        }}
+      />
+
       <div className="px-3 pb-2">
-        <div className="rounded-lg bg-stone-100 dark:bg-stone-700/50 p-0.5 flex items-stretch">
-          {TAB_DEFS.map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                title={t.label}
-                className={`flex-1 h-7 rounded-md flex items-center justify-center transition-colors ${
-                  active
-                    ? "bg-white dark:bg-stone-700 shadow-sm text-stone-800 dark:text-stone-200"
-                    : "text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:text-stone-300 dark:hover:text-stone-200"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" strokeWidth={active ? 2.2 : 2} />
-              </button>
-            );
-          })}
+        <button
+          onClick={() => openPalette("search")}
+          className="kb-press flex w-full items-center gap-2 rounded-xl border border-stone-200/80 bg-stone-50 px-3 py-2 text-left text-[12.5px] text-stone-400 hover:border-stone-300 hover:bg-white dark:bg-stone-800/60 dark:border-stone-700/60 dark:hover:bg-stone-800"
+        >
+          <Search className="w-3.5 h-3.5 shrink-0" />
+          <span className="flex-1">Search knowledge…</span>
+          <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 shadow-sm border border-stone-200 dark:bg-stone-900 dark:border-stone-700">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
+      <div className="px-3 pb-2">
+        <div className="flex rounded-xl bg-stone-100 p-1 dark:bg-stone-800">
+          {(
+            [
+              { id: "folders", label: "Folders" },
+              { id: "tags", label: "Tags" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setBrowserTab(t.id)}
+              className={`flex-1 rounded-lg py-1.5 text-[12.5px] font-medium transition-all ${
+                browserTab === t.id
+                  ? "bg-white text-indigo-600 shadow-sm dark:bg-stone-700 dark:text-indigo-300"
+                  : "text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -156,29 +172,107 @@ export default function Sidebar() {
 
       <PinboardSection />
 
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        {view === "write" && <WriteSidebarContent />}
-        {(view === "chat" || view === "today") && <ChatSidebarContent />}
-        {view === "tasks" && <TasksSidebarContent />}
+      <div className="flex-1 min-h-0 overflow-y-auto px-2 pb-3">
+        {browserTab === "folders" ? (
+          view === "write" ? (
+            <WriteSidebarContent />
+          ) : (view === "chat" || view === "today") ? (
+            <ChatSidebarContent />
+          ) : (
+            <TasksSidebarContent />
+          )
+        ) : (
+          <SidebarTags tree={tree} filter={filter} onFilter={setFilter} />
+        )}
       </div>
 
-      <div className="border-t border-stone-200/80 dark:border-stone-800 px-3 py-2 flex items-center justify-between">
+      <SidebarFooter
+        view={view}
+        setView={setView}
+        openSettings={openSettings}
+      />
+    </aside>
+  );
+}
+
+function SidebarCollectionHeader({ workspace, onNew }: { workspace: string; onNew: () => void }) {
+  const name = workspace.split("/").filter(Boolean).pop() ?? "Knowledge Base";
+  return (
+    <div className="flex items-center gap-1.5 px-3 pt-3.5 pb-2">
+      <button
+        className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 py-1 text-left transition-colors hover:bg-stone-100 dark:hover:bg-stone-800"
+        title="Current collection"
+      >
+        <span className="truncate text-[15px] font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+          {name || "Knowledge Base"}
+        </span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+      </button>
+      <button
+        onClick={onNew}
+        title="New folder"
+        className="rounded-lg border border-stone-200 p-1.5 text-stone-500 transition-colors hover:border-indigo-300 hover:text-indigo-600 dark:border-stone-700 dark:hover:border-indigo-700"
+      >
+        <Plus className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
+function SidebarFooter({
+  view,
+  setView,
+  openSettings,
+}: {
+  view: View;
+  setView: (v: View) => void;
+  openSettings: () => void;
+}) {
+  const toggleSidebar = useStore((s) => s.toggleSidebar);
+  return (
+    <div className="border-t border-stone-200/60 dark:border-stone-800 px-3 py-2">
+      <div className="flex items-center gap-1">
+        {(
+          [
+            { id: "write", label: "Notes", icon: PenLine },
+            { id: "tasks", label: "Tasks", icon: SquareCheck },
+            { id: "chat", label: "Chat", icon: MessageCircle },
+          ] as const
+        ).map((t) => {
+          const Icon = t.icon;
+          const active = view === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setView(t.id)}
+              title={t.label}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11.5px] font-medium transition-colors ${
+                active
+                  ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                  : "text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" strokeWidth={2} />
+              {t.label}
+            </button>
+          );
+        })}
         <button
           onClick={openSettings}
-          className="flex items-center gap-2 px-2 py-1.5 rounded-md text-[12.5px] text-stone-600 dark:text-stone-400 dark:text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700/60"
+          title="Settings (⌘,)"
+          className="p-2 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
         >
           <SettingsIcon className="w-3.5 h-3.5" />
-          Settings
         </button>
         <button
           onClick={toggleSidebar}
           title="Toggle sidebar (⌘⇧B)"
-          className="p-1.5 rounded-md text-stone-400 dark:text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700/60 hover:text-stone-700 dark:text-stone-300 dark:hover:text-stone-200"
+          className="p-2 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-stone-200"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </div>
-    </aside>
+    </div>
   );
 }
 
@@ -263,7 +357,7 @@ function PinboardSection() {
                 void unpinFile(file.path);
               }}
               title="Unpin"
-              className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-stone-200/70 dark:hover:bg-stone-700 text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 shrink-0"
+              className="p-0.5 rounded text-stone-300 transition-colors hover:bg-stone-200/70 hover:text-stone-500 dark:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-400 shrink-0"
             >
               <PinOff className="w-3 h-3" />
             </button>
@@ -297,7 +391,7 @@ function PinboardSection() {
                 void unpinTask(task.id);
               }}
               title="Unpin"
-              className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-stone-200/70 dark:hover:bg-stone-700 text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 shrink-0"
+              className="p-0.5 rounded text-stone-300 transition-colors hover:bg-stone-200/70 hover:text-stone-500 dark:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-400 shrink-0"
             >
               <PinOff className="w-3 h-3" />
             </button>
@@ -319,7 +413,7 @@ function PinboardSection() {
                 void (pin.type === "file" ? unpinFile(pin.ref) : unpinTask(pin.ref));
               }}
               title="Unpin"
-              className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-stone-200/70 dark:hover:bg-stone-700 text-stone-400 dark:text-stone-500 hover:text-stone-700 dark:hover:text-stone-200 shrink-0"
+              className="p-0.5 rounded text-stone-300 transition-colors hover:bg-stone-200/70 hover:text-stone-500 dark:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-400 shrink-0"
             >
               <PinOff className="w-3 h-3" />
             </button>
@@ -486,11 +580,11 @@ function ChatSidebarContent() {
                     {c.title}
                   </button>
                 )}
-                <span className="text-[10px] text-stone-400 dark:text-stone-500 shrink-0 hidden group-hover:inline">
+                <span className="text-[10px] text-stone-300 dark:text-stone-600 shrink-0">
                   {relativeTime(new Date(c.updatedAt).toISOString())}
                 </span>
                 {editingId !== c.id && (
-                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 shrink-0">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       onClick={() => beginRename(c.id, c.title)}
                       title="Rename"
@@ -656,6 +750,78 @@ function TasksSidebarContent() {
 /* -------------------------------------------------------------------- */
 /* Helpers                                                                */
 /* -------------------------------------------------------------------- */
+
+function SidebarTags({
+  tree,
+  filter,
+  onFilter,
+}: {
+  tree: TreeNode[];
+  filter: string;
+  onFilter: (q: string) => void;
+}) {
+  const openPalette = useStore((s) => s.openPalette);
+  const tags = useMemo(() => {
+    const map = new Map<string, number>();
+    const walk = (nodes: TreeNode[]) => {
+      for (const n of nodes) {
+        if (n.type === "file") {
+          const ext = n.name.includes(".") ? (n.name.split(".").pop() ?? "").toLowerCase() : "note";
+          map.set(ext, (map.get(ext) ?? 0) + 1);
+        } else if (n.children) walk(n.children);
+      }
+    };
+    walk(tree);
+    const needle = filter.trim().toLowerCase();
+    return [...map.entries()]
+      .filter(([tag]) => !needle || tag.includes(needle))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20);
+  }, [tree, filter]);
+
+  return (
+    <div className="space-y-1 px-1">
+      <p className="px-2 pt-1 text-[11px] font-medium uppercase tracking-wider text-stone-400 dark:text-stone-500">
+        Browse by type
+      </p>
+      <div className="px-1 pb-1">
+        <input
+          value={filter}
+          onChange={(e) => onFilter(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && onFilter("")}
+          placeholder="Filter tags…"
+          className="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-[11.5px] text-stone-500 outline-none placeholder:text-stone-300 hover:border-stone-200 focus:border-indigo-300 focus:bg-white dark:hover:border-stone-700 dark:focus:bg-stone-800"
+        />
+      </div>
+      <button
+        onClick={() => openPalette("search")}
+        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+      >
+        <Hash className="h-3.5 w-3.5 text-stone-400" />
+        All files
+      </button>
+      {tags.map(([tag, count]) => (
+        <button
+          key={tag}
+          onClick={() => openPalette("search")}
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
+          title={`Search .${tag} files`}
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-stone-100 text-[9px] font-bold uppercase text-stone-500 dark:bg-stone-700 dark:text-stone-300">
+            {tag.slice(0, 2)}
+          </span>
+          <span className="flex-1 text-left">.{tag}</span>
+          <span className="rounded-full bg-stone-100 px-1.5 text-[10px] text-stone-400 dark:bg-stone-700">
+            {count}
+          </span>
+        </button>
+      ))}
+      {tags.length === 0 && (
+        <p className="px-2.5 py-2 text-[12px] text-stone-400">No tags yet — add a note first.</p>
+      )}
+    </div>
+  );
+}
 
 function SectionHeader({ title, icon }: { title: string; icon?: React.ReactNode }) {
   return (

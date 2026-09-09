@@ -93,12 +93,12 @@ export function Section({
 }) {
   return (
     <section className="mb-7">
-      <div className="flex items-center gap-2 mb-2 px-1">
+      <div className="flex items-center gap-2 mb-2.5 px-1">
         {icon}
         <h2 className="text-[11px] font-medium uppercase tracking-widest text-stone-500 dark:text-stone-400">{title}</h2>
-        <span className="text-[11px] text-stone-400 dark:text-stone-500 tabular-nums">{count}</span>
+        <span className="rounded-full bg-stone-100 px-1.5 py-px text-[10px] font-medium text-stone-400 tabular-nums dark:bg-stone-700">{count}</span>
       </div>
-      <div className="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700/80 rounded-xl divide-y divide-stone-100 dark:divide-stone-700/40 overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+      <div className="bg-white dark:bg-stone-800 border border-stone-200/70 dark:border-stone-700/60 rounded-2xl divide-y divide-stone-100 dark:divide-stone-700/40 overflow-hidden shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-12px_rgba(28,25,23,0.08)]">
         {children}
       </div>
     </section>
@@ -116,7 +116,7 @@ export function TaskRow({ task, onToggle, onChanged }: { task: Task; onToggle: (
   const overdue = task.due && task.status === "todo" && isPast(parseISO(task.due)) && !isToday(parseISO(task.due));
 
   return (
-    <div className={`group flex items-center gap-3 px-3.5 py-2.5 row-in hover:bg-stone-50 dark:bg-stone-700/40 dark:hover:bg-stone-700/60`}>
+    <div className={`group flex items-center gap-3 px-4 py-3 row-in hover:bg-stone-50/80 dark:hover:bg-stone-700/40 transition-colors`}>
       <button onClick={onToggle} className="shrink-0 text-stone-300 dark:text-stone-600 hover:text-blue-600 transition-colors">
         {task.status === "done" ? (
           <SquareCheck className="w-4 h-4 text-emerald-500" />
@@ -182,7 +182,7 @@ export function TaskRow({ task, onToggle, onChanged }: { task: Task; onToggle: (
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <button className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-stone-200 dark:hover:bg-stone-700/70 text-stone-500 dark:text-stone-400 shrink-0">
+          <button className="p-1 rounded text-stone-300 transition-colors hover:bg-stone-200 hover:text-stone-500 dark:text-stone-600 dark:hover:bg-stone-700/70 dark:hover:text-stone-400 shrink-0">
             <Ellipsis className="w-3.5 h-3.5" />
           </button>
         </DropdownMenu.Trigger>

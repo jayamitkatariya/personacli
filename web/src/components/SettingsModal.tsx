@@ -735,9 +735,9 @@ export default function SettingsModal() {
                           title={p.label}
                           onClick={() => saveAccent(p.color)}
                           aria-label={`${p.label} color scheme`}
-                          className={`w-7 h-7 rounded-full transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${
+                          className={`w-7 h-7 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 ${
                             accent === p.color
-                              ? "ring-2 ring-offset-2 ring-offset-white dark:ring-offset-stone-800 ring-stone-900 dark:ring-stone-100 scale-110"
+                              ? "ring-2 ring-offset-2 ring-offset-white dark:ring-offset-stone-800 ring-stone-900 dark:ring-stone-100"
                               : "ring-1 ring-stone-200 dark:ring-stone-600"
                           }`}
                           style={{ background: p.color }}

@@ -513,7 +513,7 @@ export default function ChatView() {
   })();
 
   return (
-    <div className="h-full flex flex-col min-h-0 bg-stone-50 dark:bg-stone-900">
+    <div className="h-full flex flex-col min-h-0 bg-[#FAFAF8] dark:bg-stone-950">
       <div className="flex-1 min-h-0 overflow-y-auto" ref={scrollRef} onScroll={onScroll}>
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center px-6">
@@ -632,7 +632,7 @@ export default function ChatView() {
                     ) : (
                       <>
                         {!hasQueuedOrStreaming && (
-                          <div className="flex items-center gap-0.5 opacity-0 group-hover/msg:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-0.5 shrink-0">
                             <button
                               onClick={() => setEditing({ id: msg.id, draft: msg.content })}
                               title="Edit & re-run"
@@ -649,7 +649,7 @@ export default function ChatView() {
                             </button>
                           </div>
                         )}
-                        <div className="bubble-gradient max-w-[85%] text-white rounded-2xl rounded-br-md px-4 py-2.5 text-[13.5px] leading-relaxed whitespace-pre-wrap shadow-sm shadow-blue-600/20">
+                        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-indigo-50 px-4 py-2.5 text-[13.5px] leading-relaxed text-stone-800 whitespace-pre-wrap shadow-sm ring-1 ring-indigo-100 dark:bg-stone-800 dark:text-stone-100 dark:ring-stone-700">
                           {msg.content}
                           {msg.images && msg.images.length > 0 && (
                             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -658,7 +658,7 @@ export default function ChatView() {
                                   key={i}
                                   src={src}
                                   alt={`Attached image ${i + 1}`}
-                                  className="w-16 h-16 object-cover rounded-lg bg-white/20 ring-1 ring-white/30"
+                                  className="w-16 h-16 object-cover rounded-lg bg-stone-200 ring-1 ring-stone-900/10 dark:bg-stone-700 dark:ring-white/20"
                                 />
                               ))}
                             </div>
@@ -668,7 +668,7 @@ export default function ChatView() {
                               {msg.contexts.map((c, i) => (
                                 <span
                                   key={i}
-                                  className="flex items-center gap-1 text-[11px] bg-white/20 rounded-full px-2 py-0.5"
+                                  className="flex items-center gap-1 text-[11px] bg-indigo-100 rounded-full px-2 py-0.5 text-indigo-700 dark:bg-stone-700 dark:text-stone-300"
                                 >
                                   {contextIcon(c)}
                                   {c.type === "tasks" ? "Tasks" : c.path}
@@ -684,7 +684,7 @@ export default function ChatView() {
                   <div className="flex justify-start">
                     <div className="group max-w-[85%] min-w-0">
                       {!isStreamingMessage(msg.id) && msg.content && (
-                        <div className="flex justify-end items-center gap-0.5 mb-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex justify-end items-center gap-0.5 mb-0.5">
                           {rewriting?.id === msg.id && (
                             <button
                               onClick={() => rewriting.abort.abort()}
@@ -809,7 +809,7 @@ export default function ChatView() {
                           <CopyButton text={msg.content} />
                         </div>
                       )}
-                      <div className="md-body chat-md text-[13.5px] leading-relaxed text-stone-700 dark:text-stone-300">
+                      <div className="md-body chat-md rounded-2xl rounded-bl-md border border-stone-200/70 bg-white px-4 py-3 text-[13.5px] leading-relaxed text-stone-700 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-12px_rgba(28,25,23,0.1)] dark:bg-stone-800 dark:border-stone-700/60 dark:text-stone-300">
                         {msg.content ? (
                           <Markdown content={msg.content} />
                         ) : (
@@ -1093,8 +1093,8 @@ export default function ChatView() {
                 }
               }
             }}
-            className={`focus-aura rounded-2xl border bg-white dark:bg-stone-800 shadow-sm transition-shadow focus-within:shadow-md focus-within:shadow-stone-900/5 ${
-              dragOver ? "border-blue-400 ring-2 ring-blue-200 dark:ring-blue-800" : "border-stone-200 dark:border-stone-700"
+            className={`focus-aura rounded-2xl border bg-white dark:bg-stone-800 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-12px_rgba(28,25,23,0.1)] transition-shadow focus-within:shadow-md focus-within:shadow-stone-900/5 ${
+              dragOver ? "border-indigo-400 ring-2 ring-indigo-200 dark:ring-indigo-800" : "border-stone-200/70 dark:border-stone-700/60"
             }`}
           >
             <div className="relative">

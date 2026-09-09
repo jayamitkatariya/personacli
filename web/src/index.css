@@ -660,6 +660,113 @@ header.drag button {
   z-index: 40;
 }
 
+/* ---- Knowledge Base design tokens (IMG_5690 reference) ----
+   Airy canvas, soft cards, pill controls, pastel folder gradients. */
+:root {
+  --kb-canvas: #fafaf8;
+  --kb-card: #ffffff;
+  --kb-card-radius: 16px;
+  --kb-card-shadow:
+    0 1px 2px rgba(28, 25, 23, 0.04),
+    0 8px 24px -12px rgba(28, 25, 23, 0.12);
+  --kb-card-shadow-hover:
+    0 2px 4px rgba(28, 25, 23, 0.05),
+    0 16px 32px -12px rgba(28, 25, 23, 0.18);
+  --kb-edge: rgba(231, 229, 228, 0.7);
+  --kb-folder-graphite: linear-gradient(160deg, #3f3d3b 0%, #262524 55%, #1c1b1a 100%);
+  --kb-folder-violet: linear-gradient(160deg, #a99bff 0%, #7d68f0 55%, #6a54e8 100%);
+  --kb-folder-blue: linear-gradient(160deg, #9cc8ff 0%, #5f9ff2 55%, #4a86e8 100%);
+  --kb-folder-mint: linear-gradient(160deg, #a5efce 0%, #6fdcab 55%, #54cf9c 100%);
+}
+
+.dark {
+  --kb-canvas: #0c0a09;
+  --kb-card: #292524;
+  --kb-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --kb-card-shadow-hover: 0 4px 16px -4px rgba(0, 0, 0, 0.5);
+  --kb-edge: rgba(87, 83, 78, 0.6);
+}
+
+.kb-canvas {
+  background: var(--kb-canvas);
+}
+
+.kb-card {
+  background: var(--kb-card);
+  border: 1px solid var(--kb-edge);
+  border-radius: var(--kb-card-radius);
+  box-shadow: var(--kb-card-shadow);
+}
+
+.kb-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.kb-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--kb-card-shadow-hover);
+}
+
+.kb-pill {
+  border-radius: 9999px;
+  border: 1px solid var(--kb-edge);
+  background: var(--kb-card);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+
+.kb-section-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kb-section-sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-ink-subtle);
+}
+
+/* ---- Calm interaction states ----
+   No entrance animations, no transforms: only background/border/shadow/color
+   transitions. Nothing replays on re-render, nothing overshoots. */
+.kb-lift {
+  box-shadow: var(--kb-card-shadow);
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.kb-lift:hover {
+  box-shadow: var(--kb-card-shadow-hover);
+}
+
+.kb-press {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Dropdown menus: quick fade from trigger (menus mount fresh each open). */
+@keyframes kb-menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-radix-menu-content],
+[data-radix-dropdown-menu-content],
+[data-radix-context-menu-content] {
+  animation: kb-menu-in 0.12s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-radix-menu-content],
+  [data-radix-dropdown-menu-content],
+  [data-radix-context-menu-content] {
+    animation: none;
+  }
+  .kb-lift,
+  .kb-press {
+    transition: none;
+  }
+}
+
 /* ---- chat typing caret ---- */
 @keyframes blink {
   0%,

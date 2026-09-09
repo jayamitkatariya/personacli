@@ -122,7 +122,7 @@ export default function TasksView() {
     ));
 
   return (
-    <div className="h-full overflow-y-auto bg-stone-50 dark:bg-stone-900">
+    <div className="h-full overflow-y-auto bg-[#FAFAF8] dark:bg-stone-950">
       <div className="max-w-[680px] mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-5">
           <div>
@@ -217,7 +217,7 @@ export default function TasksView() {
           </div>
         </div>
 
-        <div className="focus-aura mb-7 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 shadow-sm transition-shadow focus-within:shadow-md focus-within:shadow-stone-900/5">
+        <div className="focus-aura mb-7 rounded-2xl border border-stone-200/70 dark:border-stone-700/60 bg-white dark:bg-stone-800 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-12px_rgba(28,25,23,0.1)] transition-shadow focus-within:shadow-md focus-within:shadow-stone-900/5">
           <div className="flex items-center gap-2 px-3.5 py-2.5">
             <Plus className="w-4 h-4 text-stone-400 dark:text-stone-500" />
             <input

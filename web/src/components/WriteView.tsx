@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
-  RefreshCw,
-  ArrowLeftRight,
   PenLine,
   Eye,
   Columns2,
@@ -16,12 +14,11 @@ import {
 } from "lucide-react";
 import { useStore, type OpenDoc } from "../state/store";
 import { api } from "../lib/api";
-import { sounds } from "../lib/sounds";
 import EditorPane from "./EditorPane";
 import MarkdownPreview from "./MarkdownPreview";
 import TabBar from "./TabBar";
 import FileViewer from "./FileViewer";
-import EmptyState from "./EmptyState";
+import FolderBrowser from "./kb/FolderBrowser";
 import Breadcrumbs from "./Breadcrumbs";
 
 type ViewMode = "edit" | "preview" | "split";
@@ -33,18 +30,11 @@ export default function WriteView() {
   const setActiveDoc = useStore((s) => s.setActiveDoc);
   const closeDoc = useStore((s) => s.closeDoc);
   const reloadDoc = useStore((s) => s.reloadDoc);
-  const refreshTree = useStore((s) => s.refreshTree);
-  const createDraft = useStore((s) => s.createDraft);
   const docTags = useStore((s) => s.docTags);
   const clearDocTags = useStore((s) => s.clearDocTags);
   const [mode, setMode] = useState<ViewMode>("preview");
 
   const isText = doc?.kind === "text";
-
-  const newDraft = () => {
-    sounds.pop();
-    void createDraft().catch((e) => alert((e as Error).message));
-  };
 
   // external file changes: reload clean docs, flag dirty ones
   useEffect(() => {
@@ -85,20 +75,27 @@ export default function WriteView() {
   }, []);
 
   return (
-    <div className="h-full flex min-h-0 flex-col bg-stone-50 dark:bg-stone-900">
-      <WriteHeader
-        docs={docs}
-        activePath={activeDocPath}
-        doc={doc}
-        mode={mode}
-        setMode={setMode}
-        onSelectTab={setActiveDoc}
-        onCloseTab={closeDoc}
-      />
+    <div className="h-full flex min-h-0 flex-col bg-[#FAFAF8] dark:bg-stone-950">
+      {doc && (
+        <WriteHeader
+          docs={docs}
+          activePath={activeDocPath}
+          doc={doc}
+          mode={mode}
+          setMode={setMode}
+          onSelectTab={setActiveDoc}
+          onCloseTab={closeDoc}
+          onShowBrowser={() => useStore.setState({ activeDocPath: null })}
+        />
+      )}
 
       {doc && doc.kind === "text" && <Breadcrumbs path={doc.path} />}
 
-      {doc ? (
+      {!doc ? (
+        // No file selected: the folder browser is Write's home. Picking a
+        // file opens it in the editor.
+        <FolderBrowser />
+      ) : (
         <>
           {doc.status === "conflict" && isText && (
             <div className="h-9 shrink-0 border-b border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 flex items-center gap-3 px-3 text-[12px]">
@@ -176,12 +173,6 @@ export default function WriteView() {
             )}
           </div>
         </>
-      ) : (
-        <WriteEmptyState
-          onNewDraft={newDraft}
-          onRefresh={() => void refreshTree()}
-          onSwitchWorkspace={() => useStore.getState().openPalette("search")}
-        />
       )}
     </div>
   );
@@ -195,6 +186,7 @@ function WriteHeader({
   setMode,
   onSelectTab,
   onCloseTab,
+  onShowBrowser,
 }: {
   docs: OpenDoc[];
   activePath: string | null;
@@ -203,6 +195,7 @@ function WriteHeader({
   setMode: (m: ViewMode) => void;
   onSelectTab: (path: string) => void;
   onCloseTab: (path: string) => void;
+  onShowBrowser: () => void;
 }) {
   const closeDoc = useStore((s) => s.closeDoc);
   const refreshTree = useStore((s) => s.refreshTree);
@@ -233,10 +226,14 @@ function WriteHeader({
 
   return (
     <div className="h-11 shrink-0 border-b border-stone-200 dark:border-stone-700/80 bg-white dark:bg-stone-800 flex items-center px-3 gap-3">
-      <div className="flex items-baseline gap-2 shrink-0">
+      <button
+        onClick={onShowBrowser}
+        title="Back to folders"
+        className="flex items-baseline gap-2 shrink-0 rounded-md px-1 -ml-1 hover:bg-stone-100 dark:hover:bg-stone-700/60"
+      >
         <h1 className="text-[14px] font-semibold text-stone-900 dark:text-stone-100">Write</h1>
         <span className="text-[11.5px] text-stone-400 dark:text-stone-500">{subtitle}</span>
-      </div>
+      </button>
 
       <TabBar docs={docs} activePath={activePath} onSelect={onSelectTab} onClose={onCloseTab} />
 
@@ -356,92 +353,6 @@ function WriteHeader({
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function WriteEmptyState({
-  onNewDraft,
-  onRefresh,
-  onSwitchWorkspace,
-}: {
-  onNewDraft: () => void;
-  onRefresh: () => void;
-  onSwitchWorkspace: () => void;
-}) {
-  const settings = useStore((s) => s.settings);
-  const workspaceName = settings?.workspace?.split("/").filter(Boolean).pop() ?? "workspace";
-
-  return (
-    <div className="flex-1 overflow-y-auto">
-      <div className="max-w-[560px] mx-auto pt-10 px-8">
-        <EmptyState
-          icon={PenLine}
-          title="Start with a new draft."
-          subtitle="Pick a file from the sidebar, or create a new note to start writing."
-          actionLabel="New note"
-          onAction={onNewDraft}
-        >
-          <div className="space-y-2">
-            <button
-              onClick={onRefresh}
-              className="w-full flex items-start gap-3 px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-left hover:border-stone-300 dark:border-stone-600 transition-colors"
-            >
-              <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center shrink-0">
-                <RefreshCw className="w-4 h-4 text-blue-600" />
-              </div>
-              <div>
-                <div className="text-[13px] font-medium text-stone-800 dark:text-stone-200">Refresh files</div>
-                <div className="text-[11.5px] text-stone-500 dark:text-stone-400 mt-0.5">Rescan and update the file tree</div>
-              </div>
-            </button>
-
-            <button
-              onClick={onSwitchWorkspace}
-              className="w-full flex items-start gap-3 px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-left hover:border-stone-300 dark:border-stone-600 transition-colors"
-            >
-              <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center shrink-0">
-                <ArrowLeftRight className="w-4 h-4 text-violet-600" />
-              </div>
-              <div>
-                <div className="text-[13px] font-medium text-stone-800 dark:text-stone-200">Switch workspace</div>
-                <div className="text-[11.5px] text-stone-500 dark:text-stone-400 mt-0.5">Search and jump to any file</div>
-              </div>
-            </button>
-
-            <div className="mt-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700/80 p-4">
-              <div className="text-[11px] uppercase tracking-wider text-stone-400 dark:text-stone-500 font-medium">
-                Current workspace
-              </div>
-              <div className="mt-1.5 text-[13.5px] font-medium text-stone-800 dark:text-stone-200">{workspaceName}</div>
-            </div>
-
-            <div className="mt-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700/80 p-4">
-              <div className="text-[11px] uppercase tracking-wider text-stone-400 dark:text-stone-500 font-medium mb-2">
-                Shortcuts
-              </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(
-                  [
-                    ["⌘N", "New file"],
-                    ["⌘T", "Draft"],
-                    ["⌘K", "Commands"],
-                    ["⌘P", "Search"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <span
-                    key={key}
-                    className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-md bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700/80 text-[11px] text-stone-500 dark:text-stone-400"
-                  >
-                    <kbd className="font-semibold text-stone-700 dark:text-stone-200">{key}</kbd>
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </EmptyState>
-      </div>
     </div>
   );
 }

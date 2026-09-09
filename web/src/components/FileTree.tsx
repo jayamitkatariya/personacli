@@ -59,6 +59,11 @@ function canDrop(source: string | null, target: string): boolean {
   return true;
 }
 
+function countFiles(node: TreeNode): number {
+  if (node.type === "file") return 1;
+  return (node.children ?? []).reduce((sum, c) => sum + countFiles(c), 0);
+}
+
 export default function FileTree({ filter, creating, onCreateDone, onCancelCreate }: FileTreeProps) {
   const tree = useStore((s) => s.tree);
   const expanded = useStore((s) => s.expanded);
@@ -157,9 +162,11 @@ export default function FileTree({ filter, creating, onCreateDone, onCancelCreat
               setDraggingOver(null);
               if (canDrop(dragged, node.path)) void doMove([dragged as string], node.path);
             }}
-            className={`group flex items-center gap-1.5 rounded-md pr-1 pl-1 mr-1 ${
-              isActive ? "bg-blue-50 dark:bg-blue-950/50" : "hover:bg-stone-100 dark:hover:bg-stone-800"
-            } ${highlighted ? "outline outline-1 outline-blue-400 outline-offset-[-1px]" : ""}`}
+            className={`group flex items-center gap-1.5 rounded-lg pr-1 pl-1 mr-1 transition-colors ${
+              isActive
+                ? "bg-indigo-50 dark:bg-indigo-950/50"
+                : "hover:bg-stone-100 dark:hover:bg-stone-800"
+            } ${highlighted ? "outline outline-1 outline-indigo-400 outline-offset-[-1px]" : ""}`}
             style={{ paddingLeft: `${depth * 14 + 4}px` }}
           >
           {isFolder ? (
@@ -179,9 +186,9 @@ export default function FileTree({ filter, creating, onCreateDone, onCancelCreat
 
           {isFolder ? (
             isExpanded ? (
-              <FolderOpen className="w-3.5 h-3.5 text-stone-400 dark:text-stone-500" strokeWidth={1.8} />
+              <FolderOpen className={`w-3.5 h-3.5 ${isActive ? "text-indigo-500" : "text-stone-400 dark:text-stone-500"}`} strokeWidth={2} />
             ) : (
-              <Folder className="w-3.5 h-3.5 text-stone-400 dark:text-stone-500" strokeWidth={1.8} />
+              <Folder className={`w-3.5 h-3.5 ${isActive ? "text-indigo-500" : "text-stone-400 dark:text-stone-500"}`} strokeWidth={2} />
             )
           ) : (
             <File className="w-3.5 h-3.5 text-stone-400 dark:text-stone-500" strokeWidth={1.8} />
@@ -210,19 +217,28 @@ export default function FileTree({ filter, creating, onCreateDone, onCancelCreat
                 if (isFolder) toggleExpand(node.path);
                 else void openDoc(node.path);
               }}
-              className={`flex-1 text-left truncate py-[3px] text-[13px] ${
-                isActive ? "text-blue-700 font-medium" : "text-stone-700 dark:text-stone-300"
+              className={`flex-1 text-left truncate py-[4px] text-[12.5px] ${
+                isActive
+                  ? "text-indigo-700 font-semibold dark:text-indigo-300"
+                  : isFolder
+                    ? "font-medium text-stone-700 dark:text-stone-200"
+                    : "text-stone-600 dark:text-stone-300"
               }`}
               title={node.path}
             >
               {node.name}
             </button>
           )}
+          {isFolder && !isRenaming && (
+            <span className="rounded-full bg-stone-100 px-1.5 py-px text-[10px] font-medium text-stone-400 shrink-0 dark:bg-stone-700 dark:text-stone-400">
+              {countFiles(node)}
+            </span>
+          )}
 
           {!isRenaming && (
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
-                <button className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-stone-200/70 dark:hover:bg-stone-700/70 text-stone-500 dark:text-stone-400">
+                <button className="p-0.5 rounded text-stone-300 transition-colors hover:bg-stone-200/70 dark:hover:bg-stone-700/70 hover:text-stone-500 dark:text-stone-600 dark:hover:text-stone-400">
                   <Ellipsis className="w-3.5 h-3.5" />
                 </button>
               </DropdownMenu.Trigger>

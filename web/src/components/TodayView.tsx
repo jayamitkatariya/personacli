@@ -102,7 +102,7 @@ export default function TodayView() {
   const hasNothing = openToday.length + doneToday.length === 0;
 
   return (
-    <div className="h-full overflow-y-auto bg-stone-50 dark:bg-stone-900">
+    <div className="h-full overflow-y-auto bg-[#FAFAF8] dark:bg-stone-950">
       <div className="max-w-[680px] mx-auto px-6 py-8">
         <div className="mb-5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-[11px] font-medium">

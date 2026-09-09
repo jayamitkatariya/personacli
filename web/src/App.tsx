@@ -5,6 +5,7 @@ import { applyTypography } from "./lib/typography";
 import { api } from "./lib/api";
 import type { LockSettings } from "../../src/shared/types";
 import Sidebar from "./components/Sidebar";
+import IconRail from "./components/kb/IconRail";
 import WriteView from "./components/WriteView";
 import TasksView from "./components/TasksView";
 import ChatView from "./components/ChatView";
@@ -238,8 +239,9 @@ export default function App() {
   if (!configured || onboarding) return <WelcomeScreen />;
 
   return (
-    <div className="h-full flex flex-col bg-stone-50 dark:bg-stone-900">
+    <div className="h-full flex flex-col bg-[#FAFAF8] dark:bg-stone-950">
       <div className="flex flex-1 min-h-0">
+        <IconRail />
         <Sidebar />
         <main className="flex-1 min-w-0 min-h-0">
           {view === "write" && <WriteView />}
