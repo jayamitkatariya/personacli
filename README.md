@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-green.svg)](package.json)
 [![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)]()
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jayamitkatariya-personacli-ecc7e63d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jayamitkatariya-personacli-ecc7e63d)
+
 
 Notes, tasks, and an AI chat that knows your files. Everything lives in one folder
 of plain Markdown on your machine.
